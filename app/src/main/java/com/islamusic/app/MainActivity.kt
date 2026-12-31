@@ -115,7 +115,7 @@ class MainActivity:ComponentActivity(){
  var favs by remember{mutableStateOf(prefs.getStringSet("favs",emptySet())!!.map{it.toLong()}.toSet())}
  var plays by remember{mutableStateOf(prefs.getStringSet("plays",emptySet())!!.mapNotNull{val p=it.split(":");if(p.size==2)p[0].toLong() to p[1].toInt() else null}.toMap())}
  fun toggle(s:Song){favs=if(s.id in favs)favs-s.id else favs+s.id;prefs.edit().putStringSet("favs",favs.map{it.toString()}.toSet()).apply()}
- val player=remember{PlayerHolder.get(ctx)
+ val player=remember{PlayerHolder.get(ctx)}
  var queue by remember{mutableStateOf<List<Song>>(emptyList())}
  var current by remember{mutableStateOf<Song?>(null)}
  var playing by remember{mutableStateOf(false)}
