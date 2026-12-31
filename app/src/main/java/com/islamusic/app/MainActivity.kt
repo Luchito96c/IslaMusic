@@ -156,11 +156,11 @@ class MainActivity:ComponentActivity(){
     }
     Spacer(Modifier.weight(1f))
     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),Arrangement.SpaceEvenly,Alignment.CenterVertically){
-     Text("↺",color=Color.White,fontSize=34.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{player.seekTo((player.currentPosition-10000).coerceAtLeast(0))}.padding(8.dp))
-     Text("⏮",color=Color.White,fontSize=40.sp,modifier=Modifier.clickable{player.seekToPreviousMediaItem()}.padding(8.dp))
-     Text(if(playing)"❚❚" else "▶",color=Color.White,fontSize=64.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{if(player.isPlaying)player.pause() else {ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.play()};playing=!playing}.padding(8.dp))
-     Text("⏭",color=Color.White,fontSize=40.sp,modifier=Modifier.clickable{player.seekToNextMediaItem()}.padding(8.dp))
-     Text("↻",color=Color.White,fontSize=34.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{player.seekTo(player.currentPosition+15000)}.padding(8.dp))
+     Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(0.12f)).border(1.dp,Color.White.copy(0.35f),CircleShape).clickable{player.seekTo((player.currentPosition-10000).coerceAtLeast(0))},Alignment.Center){Text("↺",color=Color.White,fontSize=28.sp,fontWeight=FontWeight.Bold)}
+     Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(0.12f)).border(1.dp,Color.White.copy(0.35f),CircleShape).clickable{player.seekToPreviousMediaItem()},Alignment.Center){Text("⏮",color=Color.White,fontSize=32.sp)}
+     Box(Modifier.size(72.dp).clip(CircleShape).background(Color.White.copy(0.18f)).border(1.dp,Color.White.copy(0.45f),CircleShape).clickable{if(player.isPlaying)player.pause() else {ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.play()};playing=!playing},Alignment.Center){Text(if(playing)"❚❚" else "▶",color=Color.White,fontSize=36.sp,fontWeight=FontWeight.Bold)}
+     Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(0.12f)).border(1.dp,Color.White.copy(0.35f),CircleShape).clickable{player.seekToNextMediaItem()},Alignment.Center){Text("⏭",color=Color.White,fontSize=32.sp)}
+     Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(0.12f)).border(1.dp,Color.White.copy(0.35f),CircleShape).clickable{player.seekTo(player.currentPosition+15000)},Alignment.Center){Text("↻",color=Color.White,fontSize=28.sp,fontWeight=FontWeight.Bold)}
     }
     Spacer(Modifier.height(18.dp))
     Column(Modifier.padding(horizontal=24.dp)){
@@ -169,7 +169,7 @@ class MainActivity:ComponentActivity(){
       for(i in 0 until 48){
         val heights=listOf(14,28,42,30,18,34,52,38,22,16,30,46,56,40,24,18,32,48,36,20,14,28,44,54,42,26,18,34,50,38,22,16,30,46,40,24,18,36,52,34,20,14,28,42,30,18,24,12)
         val h=heights[i]
-       Box(Modifier.width(4.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(if(i/48f<=frac)Color(0xFF29D8FF) else Color.Gray.copy(0.6f)))
+       Box(Modifier.width(4.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(if(i/48f<=frac)Color.White else Color.Gray.copy(0.6f)))
       }
      }
      Row(Modifier.fillMaxWidth()){Text(fmt(pos),color=Color.White,fontWeight=FontWeight.Bold);Spacer(Modifier.weight(1f));Text(fmt(s.duration),color=Color.White,fontWeight=FontWeight.Bold)}
