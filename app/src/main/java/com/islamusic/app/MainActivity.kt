@@ -136,7 +136,7 @@ class MainActivity:ComponentActivity(){
   val s=current!!;var drag by remember{mutableFloatStateOf(0f)};var dragY by remember{mutableFloatStateOf(0f)}
   Box(Modifier.fillMaxSize().background(Color.Black)){
    AsyncImage(s.art,null,Modifier.fillMaxSize().blur(60.dp),contentScale=ContentScale.Crop)
-   Box(Modifier.fillMaxSize().background(Color.Black.copy(0.78f)))
+   Box(Modifier.fillMaxSize().background(Color.Black.copy(0.50f)))
    Column(Modifier.fillMaxSize().offset{IntOffset(0,dragY.toInt())}.pointerInput(Unit){detectVerticalDragGestures(onDragEnd={if(dragY>180f)showPlayer=false;dragY=0f},onVerticalDrag={c,a->dragY=(dragY+a).coerceAtLeast(0f);c.consume()})}) {
     Box(Modifier.padding(start=4.dp,end=4.dp,top=8.dp).pointerInput(s.id){detectHorizontalDragGestures(onDragStart={drag=0f},onHorizontalDrag={_,a->drag+=a},onDragEnd={if(abs(drag)>90f){if(drag<0)player.seekToNextMediaItem() else player.seekToPreviousMediaItem()};drag=0f})}) {
      Art(s,Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.DarkGray))
@@ -155,43 +155,27 @@ class MainActivity:ComponentActivity(){
      Text("⇄",color=if(shuffle)Color(0xFF29D8FF) else Color.Gray,fontSize=28.sp,modifier=Modifier.clickable{shuffle=!shuffle;player.shuffleModeEnabled=shuffle})
     }
     Spacer(Modifier.weight(1f))
-    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),Arrangement.SpaceEvenly,Alignment.CenterVertically){
-     Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(0.12f)).border(1.dp,Color.White.copy(0.35f),CircleShape).clickable{player.seekTo((player.currentPosition-10000).coerceAtLeast(0))},Alignment.Center){Text("↺",color=Color.White,fontSize=28.sp,fontWeight=FontWeight.Bold)}
-     Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(0.12f)).border(1.dp,Color.White.copy(0.35f),CircleShape).clickable{player.seekToPreviousMediaItem()},Alignment.Center){Text("⏮",color=Color.White,fontSize=32.sp)}
-     Box(Modifier.size(72.dp).clip(CircleShape).background(Color.White.copy(0.18f)).border(1.dp,Color.White.copy(0.45f),CircleShape).clickable{if(player.isPlaying)player.pause() else {ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.play()};playing=!playing},Alignment.Center){Text(if(playing)"❚❚" else "▶",color=Color.White,fontSize=36.sp,fontWeight=FontWeight.Bold)}
-     Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(0.12f)).border(1.dp,Color.White.copy(0.35f),CircleShape).clickable{player.seekToNextMediaItem()},Alignment.Center){Text("⏭",color=Color.White,fontSize=32.sp)}
-     Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(0.12f)).border(1.dp,Color.White.copy(0.35f),CircleShape).clickable{player.seekTo(player.currentPosition+15000)},Alignment.Center){Text("↻",color=Color.White,fontSize=28.sp,fontWeight=FontWeight.Bold)}
-    }
-    Spacer(Modifier.height(18.dp))
-    Column(Modifier.padding(horizontal=24.dp)){
-     val frac=if(s.duration>0)(pos.toFloat()/s.duration).coerceIn(0f,1f) else 0f
-     Row(Modifier.fillMaxWidth().height(64.dp).pointerInput(s.id){detectTapGestures{off->player.seekTo(((off.x/size.width).coerceIn(0f,1f)*s.duration).toLong())}},Arrangement.SpaceBetween,Alignment.CenterVertically){
-      for(i in 0 until 48){
-        val heights=listOf(14,28,42,30,18,34,52,38,22,16,30,46,56,40,24,18,32,48,36,20,14,28,44,54,42,26,18,34,50,38,22,16,30,46,40,24,18,36,52,34,20,14,28,42,30,18,24,12)
-        val h=heights[i]
-       Box(Modifier.width(4.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(if(i/48f<=frac)Color.White else Color.Gray.copy(0.6f)))
-      }
-     }
-     Row(Modifier.fillMaxWidth()){Text(fmt(pos),color=Color.White,fontWeight=FontWeight.Bold);Spacer(Modifier.weight(1f));Text(fmt(s.duration),color=Color.White,fontWeight=FontWeight.Bold)}
-    }
-    Spacer(Modifier.height(14.dp))
-    val nextSong=queue.getOrNull(queue.indexOf(s)+1)
-    Text(if(nextSong!=null)"Siguiente: ${nextSong.title} - ${nextSong.artist}" else "Siguiente: -",color=Color.LightGray,fontSize=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(horizontal=24.dp))
-    Spacer(Modifier.weight(1f))
-    BottomBar(tab){tab=it;group=null;showPlayer=false}
-   }
+   val frac=if(s.duration>0)(pos.toFloat()/s.duration).coerceIn(0f,1f) else 0f
+Box(Modifier.fillMaxWidth().height(150.dp).padding(horizontal=14.dp)){
+ Row(Modifier.fillMaxSize().pointerInput(s.id){detectTapGestures{off->player.seekTo(((off.x/size.width).coerceIn(0f,1f)*s.duration).toLong())}},Arrangement.SpaceBetween,Alignment.CenterVertically){
+  for(i in 0 until 40){
+   val heights=listOf(34,64,96,70,44,80,122,90,52,38,70,108,132,94,56,44,76,114,84,48,34,64,102,126,96,60,44,80,118,90,52,38,70,108,94,56,44,84,122,78)
+   Box(Modifier.width(6.dp).height(heights[i].dp).clip(RoundedCornerShape(3.dp)).background(if(i/40f<=frac)Color.White else Color.White.copy(0.35f)))
   }
-  return
  }
-  val shown=when{
-  group!=null&&tab=="Álbumes"->songs.filter{it.album==group}
-  group!=null&&group!!.startsWith("Carpeta:")->songs.filter{it.folder==group!!.removePrefix("Carpeta:")}
-  group!=null&&group!!.startsWith("Artista:")->songs.filter{it.artist==group!!.removePrefix("Artista:")}
-  group=="Recientes"->songs.sortedByDescending{it.added}.take(50)
-  group=="Más escuchadas"->songs.filter{(plays[it.id]?:0)>0}.sortedByDescending{plays[it.id]?:0}
-  tab=="Me gusta"->songs.filter{it.id in favs}
-  else->songs
- }.filter{query.isBlank()||it.title.contains(query,true)||it.artist.contains(query,true)}
+ Row(Modifier.fillMaxWidth().align(Alignment.Center),Arrangement.SpaceEvenly,Alignment.CenterVertically){
+  Box(Modifier.size(48.dp).clip(CircleShape).background(Color.Black).clickable{player.seekTo((player.currentPosition-10000).coerceAtLeast(0))},Alignment.Center){Text("⏪",color=Color.White,fontSize=20.sp)}
+  Box(Modifier.size(64.dp).clip(CircleShape).background(Color.Black).clickable{player.seekToPreviousMediaItem()},Alignment.Center){Text("⏮",color=Color.White,fontSize=30.sp)}
+  Box(Modifier.size(88.dp).clip(CircleShape).background(Color.Black).clickable{if(player.isPlaying)player.pause() else {ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.play()};playing=!playing},Alignment.Center){Text(if(playing)"❚❚" else "▶",color=Color.White,fontSize=40.sp,fontWeight=FontWeight.Bold)}
+  Box(Modifier.size(64.dp).clip(CircleShape).background(Color.Black).clickable{player.seekToNextMediaItem()},Alignment.Center){Text("⏭",color=Color.White,fontSize=30.sp)}
+  Box(Modifier.size(48.dp).clip(CircleShape).background(Color.Black).clickable{player.seekTo(player.currentPosition+15000)},Alignment.Center){Text("⏩",color=Color.White,fontSize=20.sp)}
+ }
+}
+Row(Modifier.fillMaxWidth().padding(horizontal=24.dp)){Text(fmt(pos),color=Color.White,fontWeight=FontWeight.Bold);Spacer(Modifier.weight(1f));Text(fmt(s.duration),color=Color.White,fontWeight=FontWeight.Bold)}
+Spacer(Modifier.height(24.dp))
+}
+}
+}else{
  Box(Modifier.fillMaxSize().background(Color.Black)){
   Column(Modifier.fillMaxSize()){
    Row(Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,top=10.dp),verticalAlignment=Alignment.CenterVertically){
