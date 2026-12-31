@@ -103,7 +103,8 @@ class MainActivity:ComponentActivity(){
  var songs by remember{mutableStateOf(SongCache.songs.ifEmpty{loadCache(ctx)})}
  val scope=rememberCoroutineScope()
  val launcher=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted=it}
- LaunchedEffect(Unit){if(!granted)launcher.launch(perm)}
+ val notifLauncher=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){}
+ LaunchedEffect(Unit){if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(ctx,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);if(!granted)launcher.launch(perm)}
  LaunchedEffect(granted){if(granted){if(songs.isNotEmpty())delay(700);val l=withContext(Dispatchers.IO){loadSongs(ctx)};if(l.map{it.id}!=songs.map{it.id}){SongCache.songs=l;songs=l;withContext(Dispatchers.IO){saveCache(ctx,l)}}}}
  DisposableEffect(granted){
   if(!granted)return@DisposableEffect onDispose{}
@@ -129,7 +130,7 @@ class MainActivity:ComponentActivity(){
  var restored by remember{mutableStateOf(false)}
  LaunchedEffect(songs){if(!restored&&songs.isNotEmpty()){restored=true;val s=songs.find{it.id==prefs.getLong("lastId",-1L)};if(s!=null&&current==null){queue=songs;current=s;pos=prefs.getLong("lastPos",0L);player.setMediaItems(songs.map{MediaItem.fromUri(it.uri)},songs.indexOf(s),pos);player.prepare();playing=false}}}
  LaunchedEffect(current){while(true){pos=player.currentPosition;playing=player.isPlaying;val i=player.currentMediaItemIndex;if(i in queue.indices)current=queue[i];current?.let{prefs.edit().putLong("lastId",it.id).putLong("lastPos",pos).apply()};delay(500)}}
- fun play(list:List<Song>,start:Song){queue=list;current=start;plays=plays+(start.id to ((plays[start.id]?:0)+1));prefs.edit().putStringSet("plays",plays.map{"${it.key}:${it.value}"}.toSet()).apply();player.setMediaItems(list.map{MediaItem.fromUri(it.uri)},list.indexOf(start),0L);player.prepare();player.play();playing=true}
+ fun play(list:List<Song>,start:Song){queue=list;current=start;plays=plays+(start.id to ((plays[start.id]?:0)+1));prefs.edit().putStringSet("plays",plays.map{"${it.key}:${it.value}"}.toSet()).apply();ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.setMediaItems(list.map{MediaItem.fromUri(it.uri)},list.indexOf(start),0L);player.prepare();player.play();playing=true}
  if(!granted){Box(Modifier.fillMaxSize().background(Color.Black),Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){Text("Isla Music necesita permiso",color=Color.White,modifier=Modifier.padding(24.dp));Button(onClick={launcher.launch(perm)}){Text("Dar permiso")}}};return}
  if(showPlayer&&current!=null){
   val s=current!!;var drag by remember{mutableFloatStateOf(0f)};var dragY by remember{mutableFloatStateOf(0f)}
@@ -157,7 +158,7 @@ class MainActivity:ComponentActivity(){
     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),Arrangement.SpaceEvenly,Alignment.CenterVertically){
      Text("↺",color=Color.White,fontSize=34.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{player.seekTo((player.currentPosition-10000).coerceAtLeast(0))}.padding(8.dp))
      Text("⏮",color=Color.White,fontSize=40.sp,modifier=Modifier.clickable{player.seekToPreviousMediaItem()}.padding(8.dp))
-     Text(if(playing)"❚❚" else "▶",color=Color.White,fontSize=64.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{if(player.isPlaying)player.pause() else player.play();playing=!playing}.padding(8.dp))
+     Text(if(playing)"❚❚" else "▶",color=Color.White,fontSize=64.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{if(player.isPlaying)player.pause() else {ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.play()};playing=!playing}.padding(8.dp))
      Text("⏭",color=Color.White,fontSize=40.sp,modifier=Modifier.clickable{player.seekToNextMediaItem()}.padding(8.dp))
      Text("↻",color=Color.White,fontSize=34.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{player.seekTo(player.currentPosition+15000)}.padding(8.dp))
     }
@@ -167,7 +168,7 @@ class MainActivity:ComponentActivity(){
      Row(Modifier.fillMaxWidth().height(64.dp).pointerInput(s.id){detectTapGestures{off->player.seekTo(((off.x/size.width).coerceIn(0f,1f)*s.duration).toLong())}},Arrangement.SpaceBetween,Alignment.CenterVertically){
       for(i in 0 until 48){
         val heights=listOf(14,28,42,30,18,34,52,38,22,16,30,46,56,40,24,18,32,48,36,20,14,28,44,54,42,26,18,34,50,38,22,16,30,46,40,24,18,36,52,34,20,14,28,42,30,18,24,12)
-        val h=heights[i]  
+        val h=heights[i]
        Box(Modifier.width(4.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(if(i/48f<=frac)Color(0xFF29D8FF) else Color.Gray.copy(0.6f)))
       }
      }
@@ -254,7 +255,7 @@ class MainActivity:ComponentActivity(){
       Text(s.title,color=Color.White,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
       Text(s.artist,color=Color.LightGray,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
      }
-     GlassBtn(if(playing)"❚❚" else "▶",48){if(player.isPlaying)player.pause() else player.play();playing=!playing}
+     GlassBtn(if(playing)"❚❚" else "▶",48){if(player.isPlaying)player.pause() else {ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.play()};playing=!playing}
      Spacer(Modifier.width(8.dp))
      GlassBtn("⏭",48){player.seekToNextMediaItem()}
     }
@@ -273,7 +274,7 @@ class MainActivity:ComponentActivity(){
   }
   Text(fmt(s.duration),color=Color.LightGray,fontSize=12.sp)
   Spacer(Modifier.width(6.dp))
-  Text(if(fav)"★" else "☆",color=if(fav)Color(0xFFFFCA28) else Color.White,fontSize=26.sp,modifier=Modifier.clickable{onClick()}.padding(4.dp))
+  Text(if(fav)"★" else "☆",color=if(fav)Color(0xFFFFCA28) else Color.White,fontSize=26.sp,modifier=Modifier.clickable{onFav()}.padding(4.dp))
  }
 }
 @Composable fun MenuRow(icon:String,title:String,sub:String,color:Color,index:Int,song:Song?=null,onClick:()->Unit){
