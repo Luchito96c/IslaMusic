@@ -1,4 +1,4 @@
-package com.islamusic
+package com.islamusic.app
 
 import android.Manifest
 import android.content.ContentUris
