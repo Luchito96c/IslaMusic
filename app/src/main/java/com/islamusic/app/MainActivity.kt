@@ -166,7 +166,7 @@ class MainActivity:ComponentActivity(){
    Column(Modifier.fillMaxSize()){
     Spacer(Modifier.height(24.dp))
     Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically){
-     Image(painterResource(R.mipmap.islamusic),null,Modifier.size(64.dp).clip(CircleShape),contentScale=ContentScale.Crop)
+     Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF29D8FF)),contentAlignment=Alignment.Center){Text("♫",fontSize=32.sp,color=Color.Black)}
      Spacer(Modifier.width(12.dp));Column{Text("Isla Music",fontSize=28.sp,fontWeight=FontWeight.Bold);Text("${songs.size} canciones",color=Color.Gray)}
      Spacer(Modifier.weight(1f));IconButton({reload()}){Text("↻",fontSize=26.sp,color=Color(0xFF29D8FF))}
     }
