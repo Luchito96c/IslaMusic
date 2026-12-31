@@ -11,6 +11,8 @@
 
     <application
         android:label="Isla Music"
+                android:icon="@drawable/islamusic"
+        android:roundIcon="@drawable/islamusic"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:supportsRtl="true">
 
