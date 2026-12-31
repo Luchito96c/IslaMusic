@@ -295,6 +295,7 @@ object PlayerHolder{
  private var p:ExoPlayer?=null
  fun get(ctx:Context):ExoPlayer{
   if(p==null)p=ExoPlayer.Builder(ctx.applicationContext).setWakeMode(C.WAKE_MODE_LOCAL).build()
+  try{ctx.startService(Intent(ctx,PlaybackService::class.java))}catch(e:Exception){}
   return p!!
  }
 }
