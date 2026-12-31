@@ -132,7 +132,7 @@ class MainActivity:ComponentActivity(){
    AsyncImage(s.art,null,Modifier.fillMaxSize().blur(60.dp),contentScale=ContentScale.Crop)
    Box(Modifier.fillMaxSize().background(Color.Black.copy(0.78f)))
    Column(Modifier.fillMaxSize().offset{IntOffset(0,dragY.toInt())}.pointerInput(Unit){detectVerticalDragGestures(onDragEnd={if(dragY>180f)showPlayer=false;dragY=0f},onVerticalDrag={c,a->dragY=(dragY+a).coerceAtLeast(0f);c.consume()})}){
-    Box(Modifier.padding(start=4.dp,end=4.dp,top=8.dp).pointerInput(s.id){detectHorizontalDragGestures(onDragStart={drag=0f},onHorizontalDrag={_,a->drag+=a},onDragEnd={if(abs(drag)>90f){if(drag<0)player.seekToNextMediaItem() else player.seekToPreviousMediaItem()};drag=0f})}){
+    Box(Modifier.padding(start=4.dp,end=4.dp,top=8.dp).pointerInput(s.id){detectHorizontalDragGestures(onDragStart={drag=0f},onHorizontalDrag={_,a->drag+=a},onDragEnd={if(abs(drag)>90f){if(drag<0)player.seekToNextMediaItem() else player.seekToPreviousMediaItem()};drag=0f})}) {
      Art(s,Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.DarkGray))
     }
     Spacer(Modifier.height(14.dp))
@@ -218,7 +218,7 @@ class MainActivity:ComponentActivity(){
         Text("Carpetas",color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
        }
-       items(folders){e->MenuRow("📁",e.key,"${e.value.size} canciones",Color(0xFF66BB6A),3){group="Carpeta:"+e.key}}
+       items(folders){e->MenuRow("📁",e.key,"${e.value.size} canciones",Color(0xFF66BB6A),3,e.value.first()){group="Carpeta:"+e.key}}
        item{Spacer(Modifier.height(14.dp));Text("Artistas",color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(6.dp))}
        items(artists){e->MenuRow("🎤",e.key,"${e.value.size} canciones",Color(0xFFAB47BC),4){group="Artista:"+e.key}}
       }
@@ -262,9 +262,9 @@ class MainActivity:ComponentActivity(){
   Text(if(fav)"★" else "☆",color=if(fav)Color(0xFFFFCA28) else Color.White,fontSize=26.sp,modifier=Modifier.clickable{onFav()}.padding(4.dp))
  }
 }
-@Composable fun MenuRow(icon:String,title:String,sub:String,color:Color,index:Int,onClick:()->Unit){
+@Composable fun MenuRow(icon:String,title:String,sub:String,color:Color,index:Int,song:Song?=null,onClick:()->Unit){
  Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(18.dp)).background(Color.DarkGray.copy(0.40f)).clickable{onClick()}.padding(12.dp),verticalAlignment=Alignment.CenterVertically){
-  MenuIcon(icon,color,index)
+  if(song!=null)Art(song,Modifier.size(52.dp).clip(CircleShape).background(Color.DarkGray)) else MenuIcon(icon,color,index)
   Spacer(Modifier.width(14.dp))
   Column(Modifier.weight(1f)){
    Text(title,color=Color.White,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
