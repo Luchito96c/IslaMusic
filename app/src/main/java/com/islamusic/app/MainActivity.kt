@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
@@ -49,8 +50,9 @@ fun loadSongs(ctx:Context):List<Song>{
   val col=MediaStore.Audio.Media.getContentUri(v)
   val proj=mutableListOf(MediaStore.Audio.Media._ID,MediaStore.Audio.Media.TITLE,MediaStore.Audio.Media.ARTIST,MediaStore.Audio.Media.ALBUM,MediaStore.Audio.Media.ALBUM_ID,MediaStore.Audio.Media.DURATION,MediaStore.Audio.Media.DATA,MediaStore.Audio.Media.DATE_ADDED)
   if(Build.VERSION.SDK_INT>=29)proj.add(MediaStore.Audio.Media.RELATIVE_PATH)
-  try{ctx.contentResolver.query(col,proj.toTypedArray(),"${MediaStore.Audio.Media.IS_MUSIC} != 0",null,"${MediaStore.Audio.Media.TITLE} ASC")?.use{c->
+  try{ctx.contentResolver.query(col,proj.toTypedArray(),null,null,"${MediaStore.Audio.Media.TITLE} ASC")?.use{c->
    while(c.moveToNext()){
+    if(c.getLong(5)<1000)continue
     val data=c.getString(6)?:"";val rel=if(Build.VERSION.SDK_INT>=29)c.getString(8)?:"" else ""
     val full=rel.trim('/').ifBlank{data.substringBeforeLast('/')}
     val folder=full.substringAfterLast('/').ifBlank{"Música"}
@@ -64,7 +66,7 @@ class MainActivity:ComponentActivity(){
   WindowCompat.setDecorFitsSystemWindows(window,false)
   if(Build.VERSION.SDK_INT>=28)window.attributes.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
   WindowInsetsControllerCompat(window,window.decorView).apply{hide(WindowInsetsCompat.Type.statusBars());systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE}
-  setContent{MaterialTheme(colorScheme=darkColorScheme()){App()}}
+  setContent{MaterialTheme(colorScheme=darkColorScheme()){Surface(color=Color(0xFF06222E),contentColor=Color.White){App()}}}
  }
 }
 @Composable fun Art(s:Song,modifier:Modifier){
@@ -103,19 +105,21 @@ class MainActivity:ComponentActivity(){
  var drag by remember{mutableFloatStateOf(0f)}
  val listState=rememberLazyListState()
  val player=remember{PlaybackService.getPlayer(ctx)}
- val notifLauncher=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){}
- LaunchedEffect(Unit){if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(ctx,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)}
  fun reload(){Thread{val l=loadSongs(ctx);SongCache.songs=l;saveCache(ctx,l);Handler(Looper.getMainLooper()).post{songs=l}}.start()}
  val perm=if(Build.VERSION.SDK_INT>=33)Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
- val launcher=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){if(it)reload()}
+ val launcher=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){reload()}
  LaunchedEffect(Unit){
-  if(ContextCompat.checkSelfPermission(ctx,perm)==PackageManager.PERMISSION_GRANTED)reload() else launcher.launch(perm)
+  val need=mutableListOf<String>()
+  if(ContextCompat.checkSelfPermission(ctx,perm)!=PackageManager.PERMISSION_GRANTED)need.add(perm)
+  if(Build.VERSION.SDK_INT>=33&&ContextCompat.checkSelfPermission(ctx,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)need.add(Manifest.permission.POST_NOTIFICATIONS)
+  if(need.isEmpty())reload() else launcher.launch(need.toTypedArray())
   val obs=object:ContentObserver(Handler(Looper.getMainLooper())){override fun onChange(self:Boolean){reload()}}
   ctx.contentResolver.registerContentObserver(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,true,obs)
  }
  fun toggleLike(s:Song){liked=if(liked.contains(s.id))liked-s.id else liked+s.id;prefs.edit().putStringSet("liked",liked.map{it.toString()}.toSet()).apply()}
  fun playFrom(list:List<Song>,index:Int){
   queue=list;current=list[index]
+  ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java))
   player.setMediaItems(list.map{it.toMediaItem()},index,0L);player.prepare();player.play()
  }
  fun next(){if(player.hasNextMediaItem())player.seekToNextMediaItem()}
@@ -132,8 +136,7 @@ class MainActivity:ComponentActivity(){
  }
  LaunchedEffect(shuffle){player.shuffleModeEnabled=shuffle}
  LaunchedEffect(repeat){player.repeatMode=if(repeat)Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF}
- Box(Modifier.fillMaxSize()){
-  Box(Modifier.fillMaxSize().background(Color(0xFF06222E)))
+ Box(Modifier.fillMaxSize().background(Color(0xFF06222E))){
   if(showPlayer&&current!=null){
    val s=current!!
    Box(Modifier.fillMaxSize()){
@@ -163,7 +166,7 @@ class MainActivity:ComponentActivity(){
    Column(Modifier.fillMaxSize()){
     Spacer(Modifier.height(24.dp))
     Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically){
-     Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF29D8FF)),contentAlignment=Alignment.Center){Text("♫",fontSize=32.sp,color=Color.Black)}
+     Image(painterResource(R.mipmap.islamusic),null,Modifier.size(64.dp).clip(CircleShape),contentScale=ContentScale.Crop)
      Spacer(Modifier.width(12.dp));Column{Text("Isla Music",fontSize=28.sp,fontWeight=FontWeight.Bold);Text("${songs.size} canciones",color=Color.Gray)}
      Spacer(Modifier.weight(1f));IconButton({reload()}){Text("↻",fontSize=26.sp,color=Color(0xFF29D8FF))}
     }
