@@ -1,40 +1,35 @@
 package com.islamusic.app
+import android.app.*
 import android.content.Context
 import android.content.Intent
-import androidx.media3.common.AudioAttributes
-import androidx.media3.common.C
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
-class PlaybackService:MediaSessionService(){
- private var session:MediaSession?=null
- override fun onCreate(){
-  super.onCreate()
-  val player=getPlayer(this)
-  session=MediaSession.Builder(this,player).build()
- }
- override fun onGetSession(controllerInfo:MediaSession.ControllerInfo):MediaSession?=session
- override fun onTaskRemoved(rootIntent:Intent?){
-  val player=session?.player
-  if(player==null||!player.playWhenReady||player.mediaItemCount==0)stopSelf()
- }
- override fun onDestroy(){
-  session?.run{player.release();release()}
-  session=null
-  sharedPlayer=null
-  super.onDestroy()
- }
+class PlaybackService:Service(){
  companion object{
-  private var sharedPlayer:ExoPlayer?=null
+  private var player:ExoPlayer?=null
   fun getPlayer(ctx:Context):ExoPlayer{
-   if(sharedPlayer==null){
-    sharedPlayer=ExoPlayer.Builder(ctx.applicationContext)
-     .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),true)
-     .setHandleAudioBecomingNoisy(true)
-     .build()
-    ctx.applicationContext.startService(Intent(ctx.applicationContext,PlaybackService::class.java))
-   }
-   return sharedPlayer!!
+   if(player==null)player=ExoPlayer.Builder(ctx.applicationContext).build()
+   return player!!
   }
+ }
+ override fun onBind(intent:Intent?):IBinder?=null
+ override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int{
+  val ch="isla_music"
+  if(Build.VERSION.SDK_INT>=26){
+   val nm=getSystemService(NotificationManager::class.java)
+   nm.createNotificationChannel(NotificationChannel(ch,"Isla Music",NotificationManager.IMPORTANCE_LOW))
+  }
+  val open=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE)
+  val n=NotificationCompat.Builder(this,ch)
+   .setContentTitle("Isla Music")
+   .setContentText("Reproduciendo en segundo plano")
+   .setSmallIcon(android.R.drawable.ic_media_play)
+   .setContentIntent(open)
+   .setOngoing(true)
+   .build()
+  startForeground(1,n)
+  return START_STICKY
  }
 }
