@@ -129,7 +129,7 @@ class MainActivity:ComponentActivity(){
  LaunchedEffect(songs){if(!restored&&songs.isNotEmpty()){restored=true;val s=songs.find{it.id==prefs.getLong("lastId",-1L)};if(s!=null&&current==null){queue=songs;current=s;pos=prefs.getLong("lastPos",0L);player.setMediaItems(songs.map{MediaItem.fromUri(it.uri)},songs.indexOf(s),pos);player.prepare();playing=false}}}
  LaunchedEffect(current){while(true){pos=player.currentPosition;playing=player.isPlaying;val i=player.currentMediaItemIndex;if(i in queue.indices)current=queue[i];current?.let{prefs.edit().putLong("lastId",it.id).putLong("lastPos",pos).apply()};delay(500)}}
  fun play(list:List<Song>,start:Song){queue=list;current=start;plays=plays+(start.id to ((plays[start.id]?:0)+1));prefs.edit().putStringSet("plays",plays.map{"${it.key}:${it.value}"}.toSet()).apply();player.setMediaItems(list.map{MediaItem.fromUri(it.uri)},list.indexOf(start),0L);player.prepare();player.play();playing=true}
- if(!granted){Box(Modifier.fillMaxSize().background(Color.Black),Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){Text("Isla Music necesita permiso",color=Color.White,modifier=Modifier.padding(24.dp));Button(onClick={launcher.launch(perm)}){Text("Dar permiso")}}}};return}
+ if(!granted){Box(Modifier.fillMaxSize().background(Color.Black),Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){Text("Isla Music necesita permiso",color=Color.White,modifier=Modifier.padding(24.dp));Button(onClick={launcher.launch(perm)}){Text("Dar permiso")}}};return}
  if(showPlayer&&current!=null){
   val s=current!!;var drag by remember{mutableFloatStateOf(0f)};var dragY by remember{mutableFloatStateOf(0f)}
   Box(Modifier.fillMaxSize().background(Color.Black)){
