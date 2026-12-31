@@ -15,7 +15,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
@@ -100,25 +102,4 @@ fun loadSongs(context: Context): List<Song> {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        if (Build.VERSION.SDK_INT >= 28) {
-            window.attributes.layoutInDisplayCutoutMode =
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-        }
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.statusBars())
-            systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
-        setContent { MaterialTheme(colorScheme = darkColorScheme()) { IslaMusicApp() } }
-    }
-}
-
-@Composable
-fun BottomBar(tab: String, onTab: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(12.dp)
-        .clip(RoundedCornerShape(28.dp))
-        .background(Color.Black.copy(alpha = 0.45f))
-        .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(28.dp))
-        .padding(vertical = 8.dp),
-        Arrangement.SpaceEvenly)
+        Window
