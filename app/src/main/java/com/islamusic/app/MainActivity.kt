@@ -155,8 +155,8 @@ class MainActivity:ComponentActivity(){
      Text("↻",color=if(repeat)Color(0xFF29D8FF) else Color.Gray,fontSize=28.sp,modifier=Modifier.clickable{repeat=!repeat;player.repeatMode=if(repeat)1 else 0})
      Text("⇄",color=if(shuffle)Color(0xFF29D8FF) else Color.Gray,fontSize=28.sp,modifier=Modifier.clickable{shuffle=!shuffle;player.shuffleModeEnabled=shuffle})
     }
-    Spacer(Modifier.weight(1f))
-   val frac=if(s.duration>0)(pos.toFloat()/s.duration).coerceIn(0f,1f) else 0f
+    Spacer(Modifier.height(24.dp))
+val frac=if(s.duration>0)(pos.toFloat()/s.duration).coerceIn(0f,1f) else 0f
 Box(Modifier.fillMaxWidth().height(150.dp).padding(horizontal=14.dp)){
  Row(Modifier.fillMaxSize().pointerInput(s.id){detectTapGestures{off->player.seekTo(((off.x/size.width).coerceIn(0f,1f)*s.duration).toLong())}},Arrangement.SpaceBetween,Alignment.CenterVertically){
   for(i in 0 until 40){
@@ -165,15 +165,17 @@ Box(Modifier.fillMaxWidth().height(150.dp).padding(horizontal=14.dp)){
   }
  }
  Row(Modifier.fillMaxWidth().align(Alignment.Center),Arrangement.SpaceEvenly,Alignment.CenterVertically){
-  Box(Modifier.size(48.dp).clip(CircleShape).background(Color.Black).clickable{player.seekTo((player.currentPosition-10000).coerceAtLeast(0))},Alignment.Center){Text("⏪",color=Color.White,fontSize=20.sp)}
+  Box(Modifier.size(48.dp).clip(CircleShape).background(Color.Black).clickable{player.seekTo((player.currentPosition-10000).coerceAtLeast(0))},Alignment.Center){Text("◀◀",color=Color.White,fontSize=16.sp)}
   Box(Modifier.size(64.dp).clip(CircleShape).background(Color.Black).clickable{player.seekToPreviousMediaItem()},Alignment.Center){Text("⏮",color=Color.White,fontSize=30.sp)}
   Box(Modifier.size(88.dp).clip(CircleShape).background(Color.Black).clickable{if(player.isPlaying)player.pause() else {ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.play()};playing=!playing},Alignment.Center){Text(if(playing)"❚❚" else "▶",color=Color.White,fontSize=40.sp,fontWeight=FontWeight.Bold)}
   Box(Modifier.size(64.dp).clip(CircleShape).background(Color.Black).clickable{player.seekToNextMediaItem()},Alignment.Center){Text("⏭",color=Color.White,fontSize=30.sp)}
-  Box(Modifier.size(48.dp).clip(CircleShape).background(Color.Black).clickable{player.seekTo(player.currentPosition+15000)},Alignment.Center){Text("⏩",color=Color.White,fontSize=20.sp)}
+  Box(Modifier.size(48.dp).clip(CircleShape).background(Color.Black).clickable{player.seekTo(player.currentPosition+15000)},Alignment.Center){Text("▶▶",color=Color.White,fontSize=16.sp)}
  }
 }
 Row(Modifier.fillMaxWidth().padding(horizontal=24.dp)){Text(fmt(pos),color=Color.White,fontWeight=FontWeight.Bold);Spacer(Modifier.weight(1f));Text(fmt(s.duration),color=Color.White,fontWeight=FontWeight.Bold)}
-Spacer(Modifier.height(24.dp))
+Spacer(Modifier.weight(1f))
+BottomBar(tab){tab=it;group=null;showPlayer=false}
+Spacer(Modifier.height(12.dp))
 }
 }
 }else{
