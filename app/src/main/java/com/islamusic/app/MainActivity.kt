@@ -168,28 +168,114 @@ class MainActivity:ComponentActivity(){
   }
   return
  }
- val base=when{
-  group!=null->songs.filter{it.folder==group||it.path==group||it.album==group||it.artist==group}
-  tab=="Me gusta"||tab=="Mejor puntuado"->songs.filter{it.id in favs}
-  tab=="Cola"->queue
-  tab=="Lo más reproducido"->songs.filter{(plays[it.id]?:0)>0}.sortedByDescending{plays[it.id]}
-  tab=="Agregado recientemente"->songs.sortedByDescending{it.added}
-  tab=="Pistas largas"->songs.filter{it.duration>=300000}.sortedByDescending{it.duration}
+  val shown=when{
+  group!=null&&tab=="Álbumes"->songs.filter{it.album==group}
+  group!=null&&group!!.startsWith("Carpeta:")->songs.filter{it.folder==group!!.removePrefix("Carpeta:")}
+  group!=null&&group!!.startsWith("Artista:")->songs.filter{it.artist==group!!.removePrefix("Artista:")}
+  group=="Recientes"->songs.sortedByDescending{it.added}.take(50)
+  group=="Más escuchadas"->songs.filter{(plays[it.id]?:0)>0}.sortedByDescending{plays[it.id]?:0}
+  tab=="Me gusta"->songs.filter{it.id in favs}
   else->songs
- }
- val search=group==null&&(tab=="Canciones"||tab=="Me gusta")
- val visible=if(!search||query.isBlank())base else base.filter{it.title.contains(query,true)||it.artist.contains(query,true)||it.album.contains(query,true)}
- Column(Modifier.fillMaxSize().background(Color(0xFF101014))){
-  if(search){
-   OutlinedTextField(value=query,onValueChange={query=it},placeholder={Text("🔍 Buscar canción, cantante o álbum")},singleLine=true,shape=RoundedCornerShape(28.dp),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White,focusedContainerColor=Color(0xFF1C1C22),unfocusedContainerColor=Color(0xFF1C1C22),focusedBorderColor=Color.Transparent,unfocusedBorderColor=Color.Transparent),modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp))
+ }.filter{query.isBlank()||it.title.contains(query,true)||it.artist.contains(query,true)}
+ Box(Modifier.fillMaxSize().background(Color.Black)){
+  Image(painterResource(R.drawable.islamusic),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+  Box(Modifier.fillMaxSize().background(Color.Black.copy(0.72f)))
+  Column(Modifier.fillMaxSize()){
+   Row(Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,top=10.dp),verticalAlignment=Alignment.CenterVertically){
+    Column(Modifier.weight(1f)){
+     Text(group?.substringAfter(":")?:tab,color=Color.White,fontSize=28.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+     Text("${shown.size} canciones",color=Color.LightGray,fontSize=13.sp)
+    }
+    if(group!=null)GlassBtn("←",46){group=null}
+    Spacer(Modifier.width(8.dp))
+    Image(painterResource(R.drawable.islamusic),null,Modifier.size(52.dp).clip(CircleShape),contentScale=ContentScale.Crop)
+   }
+   Spacer(Modifier.height(10.dp))
+   OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().padding(horizontal=16.dp),placeholder={Text("Buscar canción o artista",color=Color.Gray)},singleLine=true,shape=RoundedCornerShape(24.dp),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White,focusedBorderColor=Color(0xFF29D8FF),unfocusedBorderColor=Color.White.copy(0.4f),focusedContainerColor=Color.Black.copy(0.45f),unfocusedContainerColor=Color.Black.copy(0.45f)))
+   Spacer(Modifier.height(8.dp))
+   Box(Modifier.weight(1f)){
+    when{
+     tab=="Álbumes"&&group==null->{
+      val albums=songs.groupBy{it.album}.entries.sortedBy{it.key.lowercase()}
+      LazyVerticalGrid(GridCells.Fixed(2),Modifier.fillMaxSize().padding(horizontal=12.dp),contentPadding=PaddingValues(4.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+       items(albums){e->
+        Column(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(0.45f)).clickable{group=e.key}.padding(8.dp)){
+         Art(e.value.first(),Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color.DarkGray))
+         Spacer(Modifier.height(6.dp))
+         Text(e.key,color=Color.White,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+         Text("${e.value.size} canciones",color=Color.LightGray,fontSize=12.sp)
+        }
+       }
+      }
+     }
+     tab=="Biblioteca"&&group==null->{
+      val folders=songs.groupBy{it.folder}.entries.sortedBy{it.key.lowercase()}
+      val artists=songs.groupBy{it.artist}.entries.sortedBy{
+             LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp)){
+       item{
+        MenuRow("🕒","Recientes","Agregadas hace poco",Color(0xFF29D8FF),0){group="Recientes"}
+        MenuRow("🔥","Más escuchadas","Tus favoritas de siempre",Color(0xFFFF7043),1){group="Más escuchadas"}
+        MenuRow("★","Me gusta","${favs.size} canciones",Color(0xFFFFCA28),2){tab="Me gusta"}
+        Spacer(Modifier.height(14.dp))
+        Text("Carpetas",color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+       }
+       items(folders){e->MenuRow("📁",e.key,"${e.value.size} canciones",Color(0xFF66BB6A),3){group="Carpeta:"+e.key}}
+       item{Spacer(Modifier.height(14.dp));Text("Artistas",color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold);Spacer(Modifier.height(6.dp))}
+       items(artists){e->MenuRow("🎤",e.key,"${e.value.size} canciones",Color(0xFFAB47BC),4){group="Artista:"+e.key}}
+      }
+     }
+     shown.isEmpty()->Box(Modifier.fillMaxSize(),Alignment.Center){Text("No hay canciones aquí",color=Color.White)}
+     else->LazyColumn(Modifier.fillMaxSize().padding(horizontal=12.dp)){
+      items(shown,key={it.id}){s->
+       SongRow(s,s.id in favs,current?.id==s.id,{play(shown,s);showPlayer=true},{toggle(s)})
+      }
+     }
+    }
+   }
+   if(current!=null){
+    val s=current!!
+    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp).clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(0.55f)).border(1.dp,Color.White.copy(0.25f),RoundedCornerShape(20.dp)).clickable{showPlayer=true}.padding(8.dp),verticalAlignment=Alignment.CenterVertically){
+     Art(s,Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(Color.DarkGray))
+     Spacer(Modifier.width(10.dp))
+     Column(Modifier.weight(1f)){
+      Text(s.title,color=Color.White,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+      Text(s.artist,color=Color.LightGray,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+     }
+     GlassBtn(if(playing)"⏸" else "▶",48){if(player.isPlaying)player.pause() else player.play();playing=!playing}
+     Spacer(Modifier.width(8.dp))
+     GlassBtn("⏭",48){player.seekToNextMediaItem()}
+    }
+   }
+   BottomBar(tab){tab=it;group=null}
   }
-  if(group!=null)Text("‹ $group",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{group=null}.padding(start=16.dp,top=8.dp,bottom=8.dp))
-  else if(!search)Text(tab,color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=18.dp,top=8.dp,bottom=8.dp))
-  Box(Modifier.weight(1f)){
-   when{
-    group==null&&tab=="Biblioteca"->{
-     val menu=listOf(Triple("🎵","Todas las canciones","Canciones"),Triple("📁","Carpetas","Carpetas"),Triple("🌳","Estructura de carpetas","Estructura"),Triple("💿","Álbumes","Álbumes"),Triple("🎧","Cola","Cola"),Triple("🔥","Lo más reproducido","Lo más reproducido"),Triple("⭐","Mejor puntuado","Mejor puntuado"),Triple("🆕","Agregado recientemente","Agregado recientemente"),Triple("⏳","Pistas largas","Pistas largas"))
-     val colors=listOf(Color(0xFF29D8FF),Color(0xFFFFC107),Color(0xFF4CAF50),Color(0xFFE91E63),Color(0xFF9C27B0),Color(0xFFFF5722),Color(0xFFFFEB3B),Color(0xFF00E676),Color(0xFF7C4DFF))
-     LazyColumn{
-      itemsIndexed(menu){i,m->
-       Row(Modifier
+ }
+}
+@Composable fun SongRow(s:Song,fav:Boolean,isCurrent:Boolean,onClick:()->Unit,onFav:()->Unit){
+ Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(16.dp)).background(if(isCurrent)Color(0xFF29D8FF).copy(0.22f) else Color.Black.copy(0.40f)).clickable{onClick()}.padding(8.dp),verticalAlignment=Alignment.CenterVertically){
+  Art(s,Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(Color.DarkGray))
+  Spacer(Modifier.width(12.dp))
+  Column(Modifier.weight(1f)){
+   Text(s.title,color=Color.White,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+   Text(s.artist,color=Color.LightGray,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+  }
+  Text(fmt(s.duration),color=Color.LightGray,fontSize=12.sp)
+  Spacer(Modifier.width(6.dp))
+  Text(if(fav)"★" else "☆",color=if(fav)Color(0xFFFFCA28) else Color.White,fontSize=26.sp,modifier=Modifier.clickable{onFav()}.padding(4.dp))
+ }
+}
+@Composable fun MenuRow(icon:String,title:String,sub:String,color:Color,index:Int,onClick:()->Unit){
+ Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(0.40f)).clickable{onClick()}.padding(12.dp),verticalAlignment=Alignment.CenterVertically){
+  MenuIcon(icon,color,index)
+  Spacer(Modifier.width(14.dp))
+  Column(Modifier.weight(1f)){
+   Text(title,color=Color.White,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+   Text(sub,color=Color.LightGray,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+  }
+  Text("›",color=Color.White,fontSize=28.sp)
+ }
+}
+fun fmt(ms:Long):String{
+ val sec=(ms/1000).coerceAtLeast(0)
+ return "%d:%02d".format(sec/60,sec%60)
+}
