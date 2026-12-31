@@ -210,7 +210,7 @@ class MainActivity:ComponentActivity(){
      }
      tab=="Biblioteca"&&group==null->{
       val folders=songs.groupBy{it.folder}.entries.sortedBy{it.key.lowercase()}
-      val artists=songs.groupBy{it.artist}.entries.sortedBy{
+            val artists=songs.groupBy{it.artist}.entries.sortedBy{it.key.lowercase()}
              LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp)){
        item{
         MenuRow("🕒","Recientes","Agregadas hace poco",Color(0xFF29D8FF),0){group="Recientes"}
