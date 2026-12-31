@@ -167,7 +167,8 @@ class MainActivity:ComponentActivity(){
      val frac=if(s.duration>0)(pos.toFloat()/s.duration).coerceIn(0f,1f) else 0f
      Row(Modifier.fillMaxWidth().height(64.dp).pointerInput(s.id){detectTapGestures{off->player.seekTo(((off.x/size.width).coerceIn(0f,1f)*s.duration).toLong())}},Arrangement.SpaceBetween,Alignment.CenterVertically){
       for(i in 0 until 48){
-       val h=12+((i*37)%44)
+        val heights=listOf(14,28,42,30,18,34,52,38,22,16,30,46,56,40,24,18,32,48,36,20,14,28,44,54,42,26,18,34,50,38,22,16,30,46,40,24,18,36,52,34,20,14,28,42,30,18,24,12)
+        val h=heights[i]  
        Box(Modifier.width(4.dp).height(h.dp).clip(RoundedCornerShape(2.dp)).background(if(i/48f<=frac)Color(0xFF29D8FF) else Color.Gray.copy(0.6f)))
       }
      }
