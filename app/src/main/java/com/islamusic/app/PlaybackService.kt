@@ -1,39 +1,40 @@
 package com.islamusic.app
-import android.content.*
-import androidx.core.content.ContextCompat
+import android.content.Context
+import android.content.Intent
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.session.*
-
+import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
 class PlaybackService:MediaSessionService(){
  private var session:MediaSession?=null
  override fun onCreate(){
   super.onCreate()
-  val p=getPlayer(this)
-  session=MediaSession.Builder(this,p).build()
-  setMediaNotificationProvider(DefaultMediaNotification.Provider(this).apply{
-   setSmallIcon(android.R.drawable.ic_media_play)
-  })
+  val player=getPlayer(this)
+  session=MediaSession.Builder(this,player).build()
  }
- override fun onGetSession(info:MediaSession.ControllerInfo)=session
+ override fun onGetSession(controllerInfo:MediaSession.ControllerInfo):MediaSession?=session
  override fun onTaskRemoved(rootIntent:Intent?){
-  if(player?.isPlaying!=true)stopSelf()
-  super.onTaskRemoved(rootIntent)
+  val player=session?.player
+  if(player==null||!player.playWhenReady||player.mediaItemCount==0)stopSelf()
  }
  override fun onDestroy(){
-  session?.release()
+  session?.run{player.release();release()}
   session=null
-  player?.release()
-  player=null
+  sharedPlayer=null
   super.onDestroy()
  }
  companion object{
-  private var player:ExoPlayer?=null
+  private var sharedPlayer:ExoPlayer?=null
   fun getPlayer(ctx:Context):ExoPlayer{
-   if(player==null){
-    player=ExoPlayer.Builder(ctx.applicationContext).build()
-    ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java))
+   if(sharedPlayer==null){
+    sharedPlayer=ExoPlayer.Builder(ctx.applicationContext)
+     .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),true)
+     .setHandleAudioBecomingNoisy(true)
+     .build()
+    ctx.applicationContext.startService(Intent(ctx.applicationContext,PlaybackService::class.java))
    }
-   return player!!
+   return sharedPlayer!!
   }
  }
 }
