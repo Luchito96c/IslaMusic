@@ -157,12 +157,11 @@ class MainActivity:ComponentActivity(){
     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),Arrangement.SpaceEvenly,Alignment.CenterVertically){
      GlassBtn("⏮",58){player.seekToPreviousMediaItem()}
      GlassBtn("↺\n10",58){player.seekTo((player.currentPosition-10000).coerceAtLeast(0))}
-     GlassBtn(if(playing)"⏸" else "▶",84){if(player.isPlaying)player.pause() else player.play();playing=!playing}
+     GlassBtn(if(playing)"❚❚" else "▶",84){if(player.isPlaying)player.pause() else player.play();playing=!playing}
      GlassBtn("↻\n15",58){player.seekTo(player.currentPosition+15000)}
      GlassBtn("⏭",58){player.seekToNextMediaItem()}
     }
     Spacer(Modifier.height(12.dp))
-    Image(painterResource(R.drawable.islamusic),null,Modifier.size(46.dp).clip(CircleShape).align(Alignment.CenterHorizontally),contentScale=ContentScale.Crop)
     BottomBar(tab){tab=it;group=null;showPlayer=false}
    }
   }
@@ -178,8 +177,6 @@ class MainActivity:ComponentActivity(){
   else->songs
  }.filter{query.isBlank()||it.title.contains(query,true)||it.artist.contains(query,true)}
  Box(Modifier.fillMaxSize().background(Color.Black)){
-  Image(painterResource(R.drawable.islamusic),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
-  Box(Modifier.fillMaxSize().background(Color.Black.copy(0.72f)))
   Column(Modifier.fillMaxSize()){
    Row(Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,top=10.dp),verticalAlignment=Alignment.CenterVertically){
     Column(Modifier.weight(1f)){
@@ -199,7 +196,7 @@ class MainActivity:ComponentActivity(){
       val albums=songs.groupBy{it.album}.entries.sortedBy{it.key.lowercase()}
       LazyVerticalGrid(GridCells.Fixed(2),Modifier.fillMaxSize().padding(horizontal=12.dp),contentPadding=PaddingValues(4.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
        items(albums){e->
-        Column(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(0.45f)).clickable{group=e.key}.padding(8.dp)){
+        Column(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.DarkGray.copy(0.45f)).clickable{group=e.key}.padding(8.dp)){
          Art(e.value.first(),Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color.DarkGray))
          Spacer(Modifier.height(6.dp))
          Text(e.key,color=Color.White,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
@@ -210,8 +207,8 @@ class MainActivity:ComponentActivity(){
      }
      tab=="Biblioteca"&&group==null->{
       val folders=songs.groupBy{it.folder}.entries.sortedBy{it.key.lowercase()}
-            val artists=songs.groupBy{it.artist}.entries.sortedBy{it.key.lowercase()}
-             LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp)){
+      val artists=songs.groupBy{it.artist}.entries.sortedBy{it.key.lowercase()}
+            LazyColumn(Modifier.fillMaxSize().padding(horizontal=16.dp)){
        item{
         MenuRow("🕒","Recientes","Agregadas hace poco",Color(0xFF29D8FF),0){group="Recientes"}
         MenuRow("🔥","Más escuchadas","Tus favoritas de siempre",Color(0xFFFF7043),1){group="Más escuchadas"}
@@ -235,14 +232,14 @@ class MainActivity:ComponentActivity(){
    }
    if(current!=null){
     val s=current!!
-    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp).clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(0.55f)).border(1.dp,Color.White.copy(0.25f),RoundedCornerShape(20.dp)).clickable{showPlayer=true}.padding(8.dp),verticalAlignment=Alignment.CenterVertically){
+    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp).clip(RoundedCornerShape(20.dp)).background(Color.DarkGray.copy(0.55f)).border(1.dp,Color.White.copy(0.25f),RoundedCornerShape(20.dp)).clickable{showPlayer=true}.padding(8.dp),verticalAlignment=Alignment.CenterVertically){
      Art(s,Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(Color.DarkGray))
      Spacer(Modifier.width(10.dp))
      Column(Modifier.weight(1f)){
       Text(s.title,color=Color.White,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
       Text(s.artist,color=Color.LightGray,fontSize=13.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
      }
-     GlassBtn(if(playing)"⏸" else "▶",48){if(player.isPlaying)player.pause() else player.play();playing=!playing}
+     GlassBtn(if(playing)"❚❚" else "▶",48){if(player.isPlaying)player.pause() else player.play();playing=!playing}
      Spacer(Modifier.width(8.dp))
      GlassBtn("⏭",48){player.seekToNextMediaItem()}
     }
@@ -252,7 +249,7 @@ class MainActivity:ComponentActivity(){
  }
 }
 @Composable fun SongRow(s:Song,fav:Boolean,isCurrent:Boolean,onClick:()->Unit,onFav:()->Unit){
- Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(16.dp)).background(if(isCurrent)Color(0xFF29D8FF).copy(0.22f) else Color.Black.copy(0.40f)).clickable{onClick()}.padding(8.dp),verticalAlignment=Alignment.CenterVertically){
+ Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(16.dp)).background(if(isCurrent)Color(0xFF29D8FF).copy(0.22f) else Color.DarkGray.copy(0.40f)).clickable{onClick()}.padding(8.dp),verticalAlignment=Alignment.CenterVertically){
   Art(s,Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(Color.DarkGray))
   Spacer(Modifier.width(12.dp))
   Column(Modifier.weight(1f)){
@@ -265,7 +262,7 @@ class MainActivity:ComponentActivity(){
  }
 }
 @Composable fun MenuRow(icon:String,title:String,sub:String,color:Color,index:Int,onClick:()->Unit){
- Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(0.40f)).clickable{onClick()}.padding(12.dp),verticalAlignment=Alignment.CenterVertically){
+ Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(18.dp)).background(Color.DarkGray.copy(0.40f)).clickable{onClick()}.padding(12.dp),verticalAlignment=Alignment.CenterVertically){
   MenuIcon(icon,color,index)
   Spacer(Modifier.width(14.dp))
   Column(Modifier.weight(1f)){
