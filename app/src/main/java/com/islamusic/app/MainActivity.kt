@@ -154,7 +154,15 @@ class MainActivity:ComponentActivity(){
      Text("↻",color=if(repeat)Color(0xFF29D8FF) else Color.Gray,fontSize=28.sp,modifier=Modifier.clickable{repeat=!repeat;player.repeatMode=if(repeat)1 else 0})
      Text("⇄",color=if(shuffle)Color(0xFF29D8FF) else Color.Gray,fontSize=28.sp,modifier=Modifier.clickable{shuffle=!shuffle;player.shuffleModeEnabled=shuffle})
     }
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.weight(1f))
+    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),Arrangement.SpaceEvenly,Alignment.CenterVertically){
+     Text("↺",color=Color.White,fontSize=34.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{player.seekTo((player.currentPosition-10000).coerceAtLeast(0))}.padding(8.dp))
+     Text("⏮",color=Color.White,fontSize=40.sp,modifier=Modifier.clickable{player.seekToPreviousMediaItem()}.padding(8.dp))
+     Text(if(playing)"❚❚" else "▶",color=Color.White,fontSize=64.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{if(player.isPlaying)player.pause() else player.play();playing=!playing}.padding(8.dp))
+     Text("⏭",color=Color.White,fontSize=40.sp,modifier=Modifier.clickable{player.seekToNextMediaItem()}.padding(8.dp))
+     Text("↻",color=Color.White,fontSize=34.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{player.seekTo(player.currentPosition+15000)}.padding(8.dp))
+    }
+    Spacer(Modifier.height(18.dp))
     Column(Modifier.padding(horizontal=24.dp)){
      val frac=if(s.duration>0)(pos.toFloat()/s.duration).coerceIn(0f,1f) else 0f
      Row(Modifier.fillMaxWidth().height(64.dp).pointerInput(s.id){detectTapGestures{off->player.seekTo(((off.x/size.width).coerceIn(0f,1f)*s.duration).toLong())}},Arrangement.SpaceBetween,Alignment.CenterVertically){
@@ -165,14 +173,9 @@ class MainActivity:ComponentActivity(){
      }
      Row(Modifier.fillMaxWidth()){Text(fmt(pos),color=Color.White,fontWeight=FontWeight.Bold);Spacer(Modifier.weight(1f));Text(fmt(s.duration),color=Color.White,fontWeight=FontWeight.Bold)}
     }
-    Spacer(Modifier.weight(1f))
-    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp).clip(RoundedCornerShape(40.dp)).background(Color.Black.copy(0.45f)).border(1.dp,Color.White.copy(0.30f),RoundedCornerShape(40.dp)).padding(vertical=8.dp),Arrangement.SpaceEvenly,Alignment.CenterVertically){
-     GlassBtn("↺",48){player.seekTo((player.currentPosition-10000).coerceAtLeast(0))}
-     GlassBtn("⏮",58){player.seekToPreviousMediaItem()}
-     GlassBtn(if(playing)"❚❚" else "▶",84){if(player.isPlaying)player.pause() else player.play();playing=!playing}
-     GlassBtn("⏭",58){player.seekToNextMediaItem()}
-     GlassBtn("↻",48){player.seekTo(player.currentPosition+15000)}
-    }
+    Spacer(Modifier.height(14.dp))
+    val nextSong=queue.getOrNull(queue.indexOf(s)+1)
+    Text(if(nextSong!=null)"Siguiente: ${nextSong.title} - ${nextSong.artist}" else "Siguiente: -",color=Color.LightGray,fontSize=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(horizontal=24.dp))
     Spacer(Modifier.weight(1f))
     BottomBar(tab){tab=it;group=null;showPlayer=false}
    }
@@ -270,7 +273,7 @@ class MainActivity:ComponentActivity(){
   }
   Text(fmt(s.duration),color=Color.LightGray,fontSize=12.sp)
   Spacer(Modifier.width(6.dp))
-  Text(if(fav)"★" else "☆",color=if(fav)Color(0xFFFFCA28) else Color.White,fontSize=26.sp,modifier=Modifier.clickable{onFav()}.padding(4.dp))
+  Text(if(fav)"★" else "☆",color=if(fav)Color(0xFFFFCA28) else Color.White,fontSize=26.sp,modifier=Modifier.clickable{onClick()}.padding(4.dp))
  }
 }
 @Composable fun MenuRow(icon:String,title:String,sub:String,color:Color,index:Int,song:Song?=null,onClick:()->Unit){
