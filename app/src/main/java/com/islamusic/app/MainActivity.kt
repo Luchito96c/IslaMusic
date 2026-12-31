@@ -13,7 +13,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.lazy.grid.*
@@ -75,6 +75,18 @@ class MainActivity:ComponentActivity(){
   }
  }
 }
+@Composable fun MenuIcon(icon:String,color:Color,index:Int){
+ val trans=rememberInfiniteTransition(label="m")
+ val scale by trans.animateFloat(1f,1.18f,infiniteRepeatable(tween(650,delayMillis=index*120,easing=FastOutSlowInEasing),RepeatMode.Reverse),label="s")
+ Box(Modifier.size(52.dp).clip(CircleShape).background(color.copy(0.25f)).border(1.dp,color.copy(0.7f),CircleShape),Alignment.Center){
+  Text(icon,fontSize=24.sp,modifier=Modifier.scale(scale))
+ }
+}
+@Composable fun ControlBtn(icon:String,size:Int,onClick:()->Unit){
+ Box(Modifier.size(size.dp).clip(CircleShape).background(Color.Black).border(1.dp,Color.White.copy(0.6f),CircleShape).clickable{onClick()},Alignment.Center){
+  Text(icon,color=Color.White,fontSize=(size/2).sp,fontWeight=FontWeight.Bold)
+ }
+}
 @Composable fun App(){
  val ctx=LocalContext.current
  val perm=if(Build.VERSION.SDK_INT>=33)Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
@@ -124,16 +136,24 @@ class MainActivity:ComponentActivity(){
      }
      Text(if(s.id in favs)"★" else "☆",color=Color.White,fontSize=34.sp,modifier=Modifier.align(Alignment.CenterEnd).clickable{toggle(s)})
     }
-    Spacer(Modifier.height(14.dp))
-    Column(Modifier.padding(horizontal=12.dp)){
-     Slider(value=if(s.duration>0)pos.toFloat()/s.duration else 0f,onValueChange={player.seekTo((it*s.duration).toLong())},colors=SliderDefaults.colors(thumbColor=Color.White,activeTrackColor=Color(0xFF29D8FF),inactiveTrackColor=Color.White.copy(0.35f)))
+    Spacer(Modifier.height(22.dp))
+    Column(Modifier.padding(horizontal=24.dp)){
+     val frac=if(s.duration>0)(pos.toFloat()/s.duration).coerceIn(0f,1f) else 0f
+     BoxWithConstraints(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)).border(1.5.dp,Color.White,RoundedCornerShape(8.dp)).background(Color.Black.copy(0.4f)).pointerInput(s.id){
+      detectTapGestures{off->player.seekTo(((off.x/size.width).coerceIn(0f,1f)*s.duration).toLong())}
+     }){
+      Box(Modifier.width(maxWidth*frac).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(Color.White))
+     }
+     Spacer(Modifier.height(6.dp))
      Row(Modifier.fillMaxWidth()){Text(fmt(pos),color=Color.White,fontWeight=FontWeight.Bold);Spacer(Modifier.weight(1f));Text(fmt(s.duration),color=Color.White,fontWeight=FontWeight.Bold)}
     }
     Spacer(Modifier.weight(1f))
-    Row(Modifier.fillMaxWidth().padding(bottom=18.dp),Arrangement.SpaceEvenly,Alignment.CenterVertically){
-     Text("⏮",color=Color.White,fontSize=42.sp,modifier=Modifier.clickable{player.seekToPreviousMediaItem()})
-     Text(if(playing)"⏸" else "▶",color=Color.White,fontSize=58.sp,modifier=Modifier.clickable{if(player.isPlaying)player.pause() else player.play();playing=!playing})
-     Text("⏭",color=Color.White,fontSize=42.sp,modifier=Modifier.clickable{player.seekToNextMediaItem()})
+    Row(Modifier.fillMaxWidth().padding(bottom=22.dp),Arrangement.Center,Alignment.CenterVertically){
+     ControlBtn("⏮",56){player.seekToPreviousMediaItem()}
+     Spacer(Modifier.width(28.dp))
+     ControlBtn(if(playing)"⏸" else "▶",72){if(player.isPlaying)player.pause() else player.play();playing=!playing}
+     Spacer(Modifier.width(28.dp))
+     ControlBtn("⏭",56){player.seekToNextMediaItem()}
     }
     BottomBar(tab){tab=it;group=null;showPlayer=false}
    }
@@ -154,28 +174,30 @@ class MainActivity:ComponentActivity(){
  Column(Modifier.fillMaxSize().background(Color(0xFF101014))){
   if(search){
    OutlinedTextField(value=query,onValueChange={query=it},placeholder={Text("🔍 Buscar canción, cantante o álbum")},singleLine=true,shape=RoundedCornerShape(28.dp),colors=OutlinedTextFieldDefaults.colors(focusedTextColor=Color.White,unfocusedTextColor=Color.White,focusedContainerColor=Color(0xFF1C1C22),unfocusedContainerColor=Color(0xFF1C1C22),focusedBorderColor=Color.Transparent,unfocusedBorderColor=Color.Transparent),modifier=Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp))
-  }else{
-   Text("Isla Music",color=Color.White,fontSize=28.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=18.dp,top=10.dp))
   }
-  if(group!=null)Text("‹ $group",color=Color.White,fontSize=20.sp,modifier=Modifier.clickable{group=null}.padding(horizontal=16.dp,vertical=8.dp))
-  else if(!search)Text(tab,color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=18.dp,vertical=4.dp))
+  if(group!=null)Text("‹ $group",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold,modifier=Modifier.clickable{group=null}.padding(start=16.dp,top=8.dp,bottom=8.dp))
+  else if(!search)Text(tab,color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=18.dp,top=8.dp,bottom=8.dp))
   Box(Modifier.weight(1f)){
    when{
     group==null&&tab=="Biblioteca"->{
-     val menu=listOf(Triple("♫","Todas las canciones","Canciones"),Triple("📁","Carpetas","Carpetas"),Triple("🗂","Estructura de carpetas","Estructura"),Triple("◎","Álbumes","Álbumes"),Triple("☰","Cola","Cola"),Triple("☆","Lo más reproducido","Lo más reproducido"),Triple("👍","Mejor puntuado","Mejor puntuado"),Triple("＋","Agregado recientemente","Agregado recientemente"),Triple("···","Pistas largas","Pistas largas"))
-     LazyColumn{items(menu){m->
-      Row(Modifier.fillMaxWidth().clickable{tab=m.third;group=null}.padding(horizontal=20.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically){
-       Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFF2A2A33)),Alignment.Center){Text(m.first,color=Color.White,fontSize=20.sp)}
-       Text(m.second,color=Color.White,fontSize=19.sp,modifier=Modifier.padding(start=18.dp))
-       if(m.third=="Cola"&&queue.isEmpty())Text("  vacío",color=Color.Gray,fontSize=14.sp)
+     val menu=listOf(Triple("🎵","Todas las canciones","Canciones"),Triple("📁","Carpetas","Carpetas"),Triple("🌳","Estructura de carpetas","Estructura"),Triple("💿","Álbumes","Álbumes"),Triple("🎧","Cola","Cola"),Triple("🔥","Lo más reproducido","Lo más reproducido"),Triple("⭐","Mejor puntuado","Mejor puntuado"),Triple("🆕","Agregado recientemente","Agregado recientemente"),Triple("⏳","Pistas largas","Pistas largas"))
+     val colors=listOf(Color(0xFF29D8FF),Color(0xFFFFC107),Color(0xFF4CAF50),Color(0xFFE91E63),Color(0xFF9C27B0),Color(0xFFFF5722),Color(0xFFFFEB3B),Color(0xFF00E676),Color(0xFF7C4DFF))
+     LazyColumn{
+      itemsIndexed(menu){i,m->
+       Row(Modifier.fillMaxWidth().clickable{tab=m.third;group=null}.padding(horizontal=20.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically){
+        MenuIcon(m.first,colors[i],i)
+        Text(m.second,color=Color.White,fontSize=19.sp,modifier=Modifier.padding(start=18.dp))
+        if(m.third=="Cola"&&queue.isEmpty())Text("  vacío",color=Color.Gray,fontSize=14.sp)
+       }
       }
-     }}
+      item{Text("Isla Music",color=Color.Gray,fontSize=18.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(vertical=22.dp))}
+     }
     }
     group==null&&tab=="Álbumes"->AlbumGrid(songs){group=it}
     group==null&&(tab=="Carpetas"||tab=="Estructura")->{
      val groups=songs.groupBy{if(tab=="Carpetas")it.folder else it.path}
      LazyColumn{items(groups.keys.sorted()){name->
-      ListItem(leadingContent={Text("📁",fontSize=26.sp)},headlineContent={Text(name,color=Color.White)},supportingContent={Text("${groups[name]!!.size} canciones",color=Color.Gray)},colors=ListItemDefaults.colors(containerColor=Color.Transparent),modifier=Modifier.clickable{group=name})
+      ListItem(leadingContent={Text(if(tab=="Carpetas")"📁" else "🌳",fontSize=26.sp)},headlineContent={Text(name,color=Color.White)},supportingContent={Text("${groups[name]!!.size} canciones",color=Color.Gray)},colors=ListItemDefaults.colors(containerColor=Color.Transparent),modifier=Modifier.clickable{group=name})
      }}
     }
     visible.isEmpty()->Text("No hay canciones aquí",color=Color.Gray,modifier=Modifier.padding(20.dp))
@@ -204,6 +226,7 @@ class MainActivity:ComponentActivity(){
     Text(albums[album]!!.first().artist,color=Color.Gray,maxLines=1)
    }
   }
+  item(span={GridItemSpan(2)}){Text("Isla Music",color=Color.Gray,fontSize=18.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().padding(vertical=22.dp))}
  }
 }
 fun fmt(ms:Long):String{val s=(ms/1000).coerceAtLeast(0);return "%d:%02d".format(s/60,s%60)}
