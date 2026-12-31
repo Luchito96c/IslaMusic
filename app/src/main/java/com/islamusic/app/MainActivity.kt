@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.core.content.ContextCompat
 import androidx.core.view.*
-import androidx.media3.common.MediaItem
+import androidx.media3.common.*
 import androidx.media3.exoplayer.ExoPlayer
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -115,8 +115,7 @@ class MainActivity:ComponentActivity(){
  var favs by remember{mutableStateOf(prefs.getStringSet("favs",emptySet())!!.map{it.toLong()}.toSet())}
  var plays by remember{mutableStateOf(prefs.getStringSet("plays",emptySet())!!.mapNotNull{val p=it.split(":");if(p.size==2)p[0].toLong() to p[1].toInt() else null}.toMap())}
  fun toggle(s:Song){favs=if(s.id in favs)favs-s.id else favs+s.id;prefs.edit().putStringSet("favs",favs.map{it.toString()}.toSet()).apply()}
- val player=remember{ExoPlayer.Builder(ctx).build()}
- DisposableEffect(Unit){onDispose{player.release()}}
+ val player=remember{PlayerHolder.get(ctx)
  var queue by remember{mutableStateOf<List<Song>>(emptyList())}
  var current by remember{mutableStateOf<Song?>(null)}
  var playing by remember{mutableStateOf(false)}
@@ -291,4 +290,11 @@ class MainActivity:ComponentActivity(){
 fun fmt(ms:Long):String{
  val sec=(ms/1000).coerceAtLeast(0)
  return "%d:%02d".format(sec/60,sec%60)
+}
+object PlayerHolder{
+ private var p:ExoPlayer?=null
+ fun get(ctx:Context):ExoPlayer{
+  if(p==null)p=ExoPlayer.Builder(ctx.applicationContext).setWakeMode(C.WAKE_MODE_LOCAL).build()
+  return p!!
+ }
 }
