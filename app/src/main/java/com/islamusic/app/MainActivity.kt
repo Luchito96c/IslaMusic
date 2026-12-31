@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
@@ -134,8 +133,7 @@ class MainActivity:ComponentActivity(){
  LaunchedEffect(shuffle){player.shuffleModeEnabled=shuffle}
  LaunchedEffect(repeat){player.repeatMode=if(repeat)Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF}
  Box(Modifier.fillMaxSize()){
-  Image(painterResource(R.drawable.logo),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
-  Box(Modifier.fillMaxSize().background(Color.Black.copy(0.35f)))
+  Box(Modifier.fillMaxSize().background(Color(0xFF06222E)))
   if(showPlayer&&current!=null){
    val s=current!!
    Box(Modifier.fillMaxSize()){
@@ -165,7 +163,7 @@ class MainActivity:ComponentActivity(){
    Column(Modifier.fillMaxSize()){
     Spacer(Modifier.height(24.dp))
     Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically){
-     Image(painterResource(R.drawable.logo),null,Modifier.size(64.dp).clip(CircleShape),contentScale=ContentScale.Crop)
+     Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0xFF29D8FF)),contentAlignment=Alignment.Center){Text("♫",fontSize=32.sp,color=Color.Black)}
      Spacer(Modifier.width(12.dp));Column{Text("Isla Music",fontSize=28.sp,fontWeight=FontWeight.Bold);Text("${songs.size} canciones",color=Color.Gray)}
      Spacer(Modifier.weight(1f));IconButton({reload()}){Text("↻",fontSize=26.sp,color=Color(0xFF29D8FF))}
     }
