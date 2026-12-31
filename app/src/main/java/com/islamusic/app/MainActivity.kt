@@ -248,6 +248,7 @@ Spacer(Modifier.height(24.dp))
   }
  }
 }
+ }
 @Composable fun SongRow(s:Song,fav:Boolean,isCurrent:Boolean,onClick:()->Unit,onFav:()->Unit){
  Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(16.dp)).background(if(isCurrent)Color(0xFF29D8FF).copy(0.22f) else Color.DarkGray.copy(0.40f)).clickable{onClick()}.padding(8.dp),verticalAlignment=Alignment.CenterVertically){
   Art(s,Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(Color.DarkGray))
