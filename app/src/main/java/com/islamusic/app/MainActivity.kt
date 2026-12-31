@@ -37,9 +37,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import coil.size.Size
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlin.math.abs
 data class Song(val id:Long,val title:String,val artist:String,val album:String,val folder:String,val path:String,val uri:Uri,val art:Uri,val duration:Long,val added:Long)
+object SongCache{var songs:List<Song> = emptyList()}
 fun loadSongs(ctx:Context):List<Song>{
  val out=mutableListOf<Song>()
  val vols=if(Build.VERSION.SDK_INT>=29)MediaStore.getExternalVolumeNames(ctx) else setOf("external")
@@ -66,7 +67,7 @@ class MainActivity:ComponentActivity(){
  }
 }
 @Composable fun Art(s:Song,modifier:Modifier){
- AsyncImage(ImageRequest.Builder(LocalContext.current).data(s.art).size(Size.ORIGINAL).crossfade(true).build(),null,modifier,contentScale=ContentScale.Fit)
+ AsyncImage(ImageRequest.Builder(LocalContext.current).data(s.art).size(512,512).crossfade(true).build(),null,modifier,contentScale=ContentScale.Fit)
 }
 @Composable fun BottomBar(tab:String,onTab:(String)->Unit){
  val items=listOf(Triple("Canciones","♫","Todas"),Triple("Me gusta","★","Me gusta"),Triple("Álbumes","▦","Álbumes"),Triple("Biblioteca","☰","Biblioteca"))
@@ -97,13 +98,14 @@ class MainActivity:ComponentActivity(){
  val ctx=LocalContext.current
  val perm=if(Build.VERSION.SDK_INT>=33)Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
  var granted by remember{mutableStateOf(ContextCompat.checkSelfPermission(ctx,perm)==PackageManager.PERMISSION_GRANTED)}
- var songs by remember{mutableStateOf<List<Song>>(emptyList())}
+ var songs by remember{mutableStateOf(SongCache.songs)}
+ val scope=rememberCoroutineScope()
  val launcher=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted=it}
  LaunchedEffect(Unit){if(!granted)launcher.launch(perm)}
- LaunchedEffect(granted){if(granted)songs=loadSongs(ctx)}
+ LaunchedEffect(granted){if(granted){val l=withContext(Dispatchers.IO){loadSongs(ctx)};SongCache.songs=l;songs=l}}
  DisposableEffect(granted){
   if(!granted)return@DisposableEffect onDispose{}
-  val obs=object:ContentObserver(Handler(Looper.getMainLooper())){override fun onChange(b:Boolean){songs=loadSongs(ctx)}}
+  val obs=object:ContentObserver(Handler(Looper.getMainLooper())){override fun onChange(b:Boolean){scope.launch{val l=withContext(Dispatchers.IO){loadSongs(ctx)};SongCache.songs=l;songs=l}}}
   ctx.contentResolver.registerContentObserver(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,true,obs)
   onDispose{ctx.contentResolver.unregisterContentObserver(obs)}
  }
@@ -125,14 +127,13 @@ class MainActivity:ComponentActivity(){
  fun play(list:List<Song>,start:Song){queue=list;current=start;plays=plays+(start.id to ((plays[start.id]?:0)+1));prefs.edit().putStringSet("plays",plays.map{"${it.key}:${it.value}"}.toSet()).apply();player.setMediaItems(list.map{MediaItem.fromUri(it.uri)},list.indexOf(start),0L);player.prepare();player.play();playing=true}
  if(!granted){Box(Modifier.fillMaxSize().background(Color.Black),Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){Text("Isla Music necesita permiso",color=Color.White,modifier=Modifier.padding(24.dp));Button(onClick={launcher.launch(perm)}){Text("Dar permiso")}}};return}
  if(showPlayer&&current!=null){
-  val s=current!!;var drag by remember{mutableFloatStateOf(0f)}
+  val s=current!!;var drag by remember{mutableFloatStateOf(0f)};var dragY by remember{mutableFloatStateOf(0f)}
   Box(Modifier.fillMaxSize().background(Color.Black)){
    AsyncImage(s.art,null,Modifier.fillMaxSize().blur(60.dp),contentScale=ContentScale.Crop)
    Box(Modifier.fillMaxSize().background(Color.Black.copy(0.78f)))
-   Column(Modifier.fillMaxSize()){
+   Column(Modifier.fillMaxSize().offset{IntOffset(0,dragY.toInt())}.pointerInput(Unit){detectVerticalDragGestures(onDragEnd={if(dragY>180f)showPlayer=false;dragY=0f},onVerticalDrag={c,a->dragY=(dragY+a).coerceAtLeast(0f);c.consume()})}){
     Box(Modifier.padding(start=4.dp,end=4.dp,top=8.dp).pointerInput(s.id){detectHorizontalDragGestures(onDragStart={drag=0f},onHorizontalDrag={_,a->drag+=a},onDragEnd={if(abs(drag)>90f){if(drag<0)player.seekToNextMediaItem() else player.seekToPreviousMediaItem()};drag=0f})}){
      Art(s,Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)).background(Color.DarkGray))
-     Text("⌄",color=Color.White,fontSize=34.sp,modifier=Modifier.clickable{showPlayer=false}.padding(start=14.dp,top=8.dp))
     }
     Spacer(Modifier.height(14.dp))
     Box(Modifier.fillMaxWidth().padding(horizontal=12.dp)){
@@ -157,11 +158,11 @@ class MainActivity:ComponentActivity(){
     Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),Arrangement.SpaceEvenly,Alignment.CenterVertically){
      GlassBtn("⏮",58){player.seekToPreviousMediaItem()}
      GlassBtn("↺\n10",58){player.seekTo((player.currentPosition-10000).coerceAtLeast(0))}
-     GlassBtn(if(playing)"❚❚" else "▶",84){if(player.isPlaying)player.pause() else player.play();playing=!playing}
+     GlassBtn(if(playing)"❚❚" else "▶",92){if(player.isPlaying)player.pause() else player.play();playing=!playing}
      GlassBtn("↻\n15",58){player.seekTo(player.currentPosition+15000)}
      GlassBtn("⏭",58){player.seekToNextMediaItem()}
     }
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.weight(1f))
     BottomBar(tab){tab=it;group=null;showPlayer=false}
    }
   }
