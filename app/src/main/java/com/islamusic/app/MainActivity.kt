@@ -162,7 +162,7 @@ class MainActivity:ComponentActivity(){
     Box(Modifier.fillMaxWidth().padding(horizontal=12.dp)){
      Column(Modifier.fillMaxWidth().padding(horizontal=44.dp),horizontalAlignment=Alignment.CenterHorizontally){
       Text(s.title,color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
-      Text(s.artist,color=Color.LightGray,maxLines=1,textAlign=TextAlign.Center)
+             Text(s.artist,color=Color.LightGray,maxLines=1,textAlign=TextAlign.Center,modifier=Modifier.clickable{tab="Canciones";group="Artista:"+s.artist;query="";showPlayer=false}.padding(horizontal=12.dp,vertical=4.dp))
      }
      Text(if(s.id in favs)"★" else "☆",color=Color.White,fontSize=34.sp,modifier=Modifier.align(Alignment.CenterEnd).clickable{toggle(s)})
     }
