@@ -271,7 +271,6 @@ Spacer(Modifier.height(12.dp))
   }
  }
 }
- }
 @Composable fun EqScreen(player:ExoPlayer){
  val eq=remember{try{Equalizer(0,player.audioSessionId).apply{enabled=true}}catch(e:Exception){null}}
  if(eq==null){Box(Modifier.fillMaxSize(),Alignment.Center){Text("Ecualizador no disponible",color=Color.White)};return}
