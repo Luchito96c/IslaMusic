@@ -148,7 +148,7 @@ class MainActivity:ComponentActivity(){
  LaunchedEffect(current){while(true){pos=player.currentPosition;playing=player.isPlaying;val i=player.currentMediaItemIndex;if(i in queue.indices)current=queue[i];current?.let{prefs.edit().putLong("lastId",it.id).putLong("lastPos",pos).apply()};delay(500)}}
  fun play(list:List<Song>,start:Song){queue=list;current=start;plays=plays+(start.id to ((plays[start.id]?:0)+1));prefs.edit().putStringSet("plays",plays.map{"${it.key}:${it.value}"}.toSet()).apply();ContextCompat.startForegroundService(ctx,Intent(ctx,PlaybackService::class.java));player.setMediaItems(list.map{MediaItem.fromUri(it.uri)},list.indexOf(start),0L);player.prepare();player.play();playing=true}
  val shown=when{group=="Recientes"->songs.sortedByDescending{it.added}.take(50);group=="Más escuchadas"->songs.filter{(plays[it.id]?:0)>0}.sortedByDescending{plays[it.id]?:0};group?.startsWith("Carpeta:")==true->songs.filter{it.folder==group!!.substringAfter(":")};group?.startsWith("Artista:")==true->songs.filter{it.artist==group!!.substringAfter(":")};group!=null->songs.filter{it.album==group};tab=="Me gusta"->songs.filter{it.id in favs};else->songs}.filter{query.isBlank()||it.title.contains(query,true)||it.artist.contains(query,true)}
- if(!granted){Box(Modifier.fillMaxSize().background(Color.Black),Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){Text("Isla Music necesita permiso",color=Color.White,modifier=Modifier.padding(24.dp));Button(onClick={launcher.launch(perm)}){Text("Dar permiso")}}}};return}
+ if(!granted){Box(Modifier.fillMaxSize().background(Color.Black),Alignment.Center){Column(horizontalAlignment=Alignment.CenterHorizontally){Text("Isla Music necesita permiso",color=Color.White,modifier=Modifier.padding(24.dp));Button(onClick={launcher.launch(perm)}){Text("Dar permiso")}}};return}
  if(showPlayer&&current!=null){
   val s=current!!;var drag by remember{mutableFloatStateOf(0f)};var dragY by remember{mutableFloatStateOf(0f)}
   Box(Modifier.fillMaxSize().background(Color.Black)){
@@ -271,6 +271,7 @@ Spacer(Modifier.height(12.dp))
   }
  }
 }
+} 
 @Composable fun EqScreen(player:ExoPlayer){
  val eq=remember{try{Equalizer(0,player.audioSessionId).apply{enabled=true}}catch(e:Exception){null}}
  if(eq==null){Box(Modifier.fillMaxSize(),Alignment.Center){Text("Ecualizador no disponible",color=Color.White)};return}
