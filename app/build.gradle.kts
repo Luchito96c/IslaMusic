@@ -32,5 +32,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.24.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
 }
